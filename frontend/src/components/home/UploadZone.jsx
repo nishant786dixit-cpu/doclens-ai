@@ -6,6 +6,7 @@ function UploadZone() {
     const [selectedFile, setSelectedFile] = useState(null);
     const [isUploading, setIsUploading] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
+    const [aiResponse, setAiResponse] = useState("");
 
     const fileInputRef = useRef(null);
     const handleFileChange = (event) => {
@@ -28,6 +29,7 @@ function UploadZone() {
         setIsUploading(true);
 
         const result = await uploadDocument(selectedFile);
+        setAiResponse(result.aiResponse);
 
         console.log(result);
 
@@ -106,6 +108,18 @@ function UploadZone() {
           >
             {isUploading ? "Uploading..." : "Upload Document"}
           </button>
+
+          {aiResponse && (
+            <div className="mt-8 rounded-xl bg-slate-100 p-6 text-left">
+              <h3 className="text-xl font-bold mb-3">
+                🤖 AI Summary
+              </h3>
+
+              <p className="whitespace-pre-wrap text-slate-700">
+                {aiResponse}
+              </p>
+            </div>
+          )}
 
         </div>
 
