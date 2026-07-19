@@ -39,6 +39,14 @@ app.get("/", (req, res) => {
 });
 
 app.post("/upload", upload.single("document"), async (req, res) => {
+
+    if (req.file.mimetype !== "application/pdf") {
+        return res.status(400).json({
+            success: false,
+            message: "Only PDF documents are supported.",
+        });
+    }
+
     const fileBuffer = fs.readFileSync(req.file.path);
     const pdfData = await pdf(fileBuffer);
     console.log(pdfData.text);
@@ -47,18 +55,39 @@ app.post("/upload", upload.single("document"), async (req, res) => {
         const response = await ai.models.generateContent({
             model: "gemini-3.5-flash",
             contents: `
-        You are DocLens AI.
+            You are DocLens AI.
 
-        Summarize the following document in simple English.
+            Your job is to help ordinary people understand documents before they sign them.
 
-        Document:
-        ${pdfData.text}
-        `,
+            Analyze the following document and respond in Markdown using EXACTLY these headings:
+
+            ## 📄 Summary
+
+            ## 👦 Explain Like I'm 15
+
+            ## ⚠️ Key Risks
+
+            ## ✅ Recommended Actions
+
+            Do not change the headings.
+            Do not add extra headings.
+            Use bullet points where appropriate..
+
+            Document:
+            ${pdfData.text}
+            `,
         });
+
+        try {
+            fs.unlinkSync(req.file.path);
+            console.log("File deleted successfully");
+        } catch (err) {
+            console.error("Could not delete uploaded file:", err);
+        }
 
         res.json({
             success: true,
-            message: "Document uploaded successfully!",
+            message: "Document analyzed successfully!",
             aiResponse: response.text,
             file: req.file,
         });
