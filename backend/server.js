@@ -13,6 +13,10 @@ const multer = require("multer");
 const fs = require("fs");
 const pdf = require("pdf-parse");
 
+if (!fs.existsSync("uploads")) {
+    fs.mkdirSync("uploads");
+}
+
 const app = express();
 
 const storage = multer.diskStorage({
