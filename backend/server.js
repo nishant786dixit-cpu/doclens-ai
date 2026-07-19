@@ -13,8 +13,6 @@ const multer = require("multer");
 const fs = require("fs");
 const pdf = require("pdf-parse");
 
-console.log(process.env.GEMINI_API_KEY);
-
 const app = express();
 
 const storage = multer.diskStorage({
